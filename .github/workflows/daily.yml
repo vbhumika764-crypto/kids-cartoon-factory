@@ -1,7 +1,7 @@
 name: Daily life-lesson videos
 run-name: >-
-  ${{ format('HL-{0} | {1}{2}{3}', github.run_number, github.event_name == 'schedule' && 'Daily plan - 4 Videos + 4 Shorts' || format('{0}{1}{2}',
-  (inputs.only == '-1' && '1 Short') || ((inputs.only == '0' || inputs.only == '') && 'Full plan - 4 Videos + 4 Shorts') || (inputs.only == '1' && '1 Video') || format('First {0} items', inputs.only),
+  ${{ format('HL-{0} | {1}{2}{3}', github.run_number, github.event_name == 'schedule' && 'Daily plan - 2 Videos + 4 Shorts' || format('{0}{1}{2}',
+  (inputs.only == '-1' && '1 Short') || ((inputs.only == '0' || inputs.only == '') && 'Full plan - 2 Videos + 4 Shorts') || (inputs.only == '1' && '1 Video') || format('First {0} items', inputs.only),
   (inputs.no_upload == 'true' && ' - test, not posted') || '',
   (inputs.post_now == 'true' && ' - posted now') || '') ,
   (inputs.youtube == 'true' && ' - YouTube') || '', (inputs.skip_facebook == 'true' && ' (no Facebook)') || '') }}

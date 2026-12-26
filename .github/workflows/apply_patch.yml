@@ -1,0 +1,31 @@
+name: Apply code patch
+run-name: "Apply code patch"
+
+on:
+  push:
+    paths: ["patches/*.patch"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and remove patches
+        run: |
+          git config user.name "video-bot"
+          git config user.email "video-bot@users.noreply.github.com"
+          shopt -s nullglob
+          for p in patches/*.patch; do
+            echo "Applying $p"
+            git apply --unidiff-zero --verbose "$p"
+            git rm -q "$p"
+          done
+          git add -A
+          git commit -m "Apply code patch" || echo "nothing to change"
+          git pull --rebase || true
+          git push

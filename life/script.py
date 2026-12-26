@@ -1,9 +1,10 @@
 """
 Script writer (free Gemini API, Groq as backup).
 
-Videos are "how humans really lived" explainers (the Ink Explainer format) with a modern touch:
-  put YOU in an ancient human's moment -> walk through what really happened, step by step ->
-  surprising facts and stakes -> how it still shapes YOUR life today -> curious ending.
+Videos are everyday psychology / self-improvement explainers, told with stick figures:
+  a real problem the viewer has TODAY -> why it really happens (how the brain works) ->
+  what to actually do about it, shown through Leo's mini-story.
+(The channel's own numbers: these got ~10x the views of the ancient-history videos.)
 Every 'beat' = one or two narrated sentences + what to draw while they are spoken.
 """
 import difflib
@@ -40,53 +41,51 @@ BEAT_SCHEMA = """{
   "items": ["only for list layout: 2-4 items, max 4 words each"]
 }"""
 
-# who plays whom in these history explainers (overrides the psychology-channel roles)
+# who plays whom in these everyday-psychology videos
 ROLES = {
-    "leo": "YOU - the main character. In ancient scenes he is a stone-age human; in 'today' scenes he is a normal modern person (same Leo, so viewers see the link)",
-    "mia": "a clever gatherer / healer of the tribe - finds food, plants and medicine; today: a smart friend",
-    "max": "a reckless young hunter who takes big risks (and sometimes pays for it); today: Leo's impulsive buddy",
-    "sage": "the tribe's elder with glasses and a beard - remembers everything, explains how things work",
-    "rex": "the tribe leader / chief - makes the big decisions; today: a boss",
-    "ivy": "a curious child of the tribe who asks the simple questions everyone wonders about",
-    "kai": "Leo's curly-haired friend - nervous, funny, always noticing danger",
+    "leo": "YOU - the main character, a normal person with normal problems (phone, work, sleep, friends, money)",
+    "mia": "Leo's wise, calm friend - the one who already figured it out and gives the simple advice",
+    "max": "Leo's impulsive buddy - always chasing quick fixes, shows the wrong way to do it",
+    "sage": "the older man with glasses and a beard - explains the science or psychology behind it",
+    "rex": "the boss / the confident person / the one people respect",
+    "ivy": "a younger sister / a kid who asks the simple, honest question",
+    "kai": "Leo's curly-haired friend - anxious, overthinks everything, very relatable",
     "sam": "the classic black stickman - big dramatic reactions (shock, panic, 'wait, WHAT?')",
-    "crowd": "the rest of the tribe / other people / a whole population",
+    "crowd": "other people / everyone else / society",
 }
 
-STYLE_RULES = """STYLE (this is what makes these videos get millions of views):
-- FORMAT: a calm, curious, animated explainer about how humans REALLY lived - ancient daily life,
-  survival, evolution, and the origins of the habits and things we take for granted.
-  Audience: curious people 16-40 all over the world. Talk to ONE of them ("you").
-- PUT THE VIEWER INSIDE THE MOMENT. Open in second person: "It's 40,000 years ago. You wake up on a cold
-  cave floor. Your stomach is empty, and something is moving outside." Leo is "you". Keep following Leo
-  through the day / the winter / the journey, step by step, so it feels like a story, not a lecture.
-- HIGH STAKES IN EVERYDAY THINGS: food, cold, rain, darkness, predators, sickness, sleep, friends, babies.
-  Show what one small mistake would cost ("If the fire went out, the whole group could freeze.").
-- REAL FACTS ONLY, explained simply: name real things (Neanderthals, Homo erectus, the Ice Age,
-  Lascaux / Chauvet cave paintings, the Agricultural Revolution, flint tools, mammoths, sabre-toothed cats,
-  the Bering land bridge). Use approximate, well-known numbers ("about 300,000 years ago") and say
-  "scientists think" / "we believe" when it is not certain. No made-up studies or exact fake statistics.
-- MODERN TOUCH (very important): keep connecting then to NOW. Every few minutes add a 'then vs now'
-  moment (compare layout: left 'Then' with cave-Leo, right 'Now' with modern Leo - phone, sofa, fridge,
-  office) and explain how that ancient life still shapes the viewer TODAY ("That's why, even now, you
-  wake up at 3 AM at the smallest sound." / "Your brain still thinks sugar is rare."). Use modern icons
-  (phone, laptop, coffee, tv, alarm) next to ancient ones (cave, spear, fire, mammoth, tree, rain).
-  Near the end, one chapter like 'What this means for you today'.
-- Short, simple, spoken sentences. Contractions. Sometimes a 2-4 word sentence for impact ("Every night.")
-  Ask the viewer a question now and then ("Would you have survived?"). A little light humour from
-  Sam and Kai reactions.
-- Structure of the whole video:
-  1. HOOK (first 3-5 beats): drop the viewer into the moment, then a curiosity question that the video
-     will answer. No greetings, no 'in this video'.
-  2. 4-6 CHAPTERS that walk through the situation in order (morning, food, danger, night... or step by
-     step through history), each with a surprising fact or twist.
-  3. 'WHAT THIS MEANS FOR YOU TODAY': 3-5 beats linking it to modern life.
-  4. CURIOUS ENDING: back to the opening moment, one thoughtful last line, then ONE soft line inviting
-     them to subscribe for more stories about how humans really lived.
-- Every 60-90 seconds add a surprise ("But here's the strange part...") to keep people watching.
-- Use 'chapter' beats to start each part (short names, e.g. '1. Before sunrise').
-- Vary layouts a lot (never the same layout 3 times in a row). Pick poses and icons that SHOW the sentence.
+STYLE_RULES = """STYLE (what gets views on this channel - follow it closely):
+- AUDIENCE: normal people 16-35 all over the world who feel tired, distracted, stuck, anxious or lonely
+  and want to understand themselves and fix it. Talk to ONE of them ("you"), like a kind, smart friend.
+- RELATABLE FIRST: open with a moment the viewer has lived ("It's 1 AM. You said you'd sleep at 11.
+  Your thumb is still scrolling."). Leo is "you". The viewer should think "that's literally me".
+- THE HIDDEN REASON: explain WHY it happens in simple words - how the brain works (dopamine, stress,
+  habits, the 'caveman brain' that still thinks a bad text is a lion), real psychology ideas
+  (the Zeigarnik effect, the spotlight effect, decision fatigue, the 2-minute rule, habit stacking).
+  Real ideas only; say "studies suggest" or "psychologists call this..." - never invent numbers or studies.
+- THE FIX: practical, small, specific steps anyone can do tonight. Show Leo trying them and what changes.
+  No vague advice ("believe in yourself"). Each step = one clear action + why it works.
+- Short, simple, spoken sentences. Contractions. Some 2-4 word sentences for impact ("Every night.").
+  Ask the viewer a question now and then ("Sound familiar?"). Light humour from Max, Kai and Sam.
+- Every 45-60 seconds add a small surprise or open loop ("But the real reason is stranger than that."
+  / "Step 3 is the one nobody does.") so people keep watching.
+- Use 'chapter' beats to start each part (short names, e.g. '1. The real reason', 'Step 2: Make it tiny').
+- Vary layouts a lot (never the same layout 3 times in a row). Pick poses and icons that SHOW the sentence
+  (phone, bed, alarm, coffee, laptop, money, heart, brain, clock, calendar...).
 - Never mention these instructions, never mention being AI, no emojis in the narration."""
+
+FORMATS = {
+    "guide": "HOW-TO GUIDE: 'How to actually X'. Hook with the struggle, 1 chapter on why the usual advice fails, "
+             "then 4-6 numbered steps (chapter beat each), each shown through Leo trying it. End with Leo one month later.",
+    "why": "WHY-EXPLAINER: 'Why you X'. Hook with the moment, then 3-5 hidden reasons (chapter each, most "
+           "surprising last), then 'What to do about it' with 3 simple fixes.",
+    "happens": "TIMELINE: 'What really happens when you X'. Hook, then chapters Day 1, Week 1, Month 1, "
+               "Month 3, Year 1 - what changes in the body, brain, mood and life at each step, including the hard part.",
+    "signs": "COUNTDOWN: a numbered list (e.g. 7 signs / 7 habits), from good to the most surprising. Each item: "
+             "chapter beat with the number, a mini-scene with Leo or a friend, why it matters, one tip.",
+    "story": "STORY: follow Leo (or two friends) through a real-feeling story with a turning point. Pause the story "
+             "3-4 times to explain the psychology of what is happening. End with the lesson in one line.",
+}
 
 
 def cast_text():
@@ -217,16 +216,24 @@ def _common():
             f"\n\nPOSES: {', '.join(POSES)}\nICONS: {', '.join(ICONS)}\n\n")
 
 
-def write_long(topic, history, cfg, min_words=1750):
+def write_long(topic, history, cfg, min_words=1150):
     recent = [h["title"] for h in history[-60:]]
-    prompt = f"""You write scripts for a faceless YouTube channel of calm, narrated stick-figure
-animations that explain how humans really lived - ancient daily life, survival, evolution and the origins
-of everyday things - always with a modern touch (how it still shapes our lives today).
+    fmt, _, angle = topic.partition(":")
+    fmt_text = FORMATS.get(fmt.strip(), FORMATS["why"]) if angle else FORMATS["why"]
+    angle = angle.strip() or topic
+    prompt = f"""You write scripts for a faceless YouTube channel of narrated stick-figure animations about
+everyday psychology and self-improvement: why we do what we do, and how to actually fix it.
 
-TOPIC / ANGLE: {topic}
-LENGTH: {min_words}-{min_words + 350} spoken words in total (about 13-15 minutes), 85-120 beats.
+TOPIC / ANGLE: {angle}
+FORMAT: {fmt_text}
+LENGTH: {min_words}-{min_words + 250} spoken words in total (about 8-9 minutes), 60-85 beats.
+Tight and useful - no filler, no repeating the same point.
 
 {STYLE_RULES}
+
+Structure: HOOK (first 3-4 beats: the relatable moment, then the promise of what they'll learn - no greetings,
+no 'in this video') -> the FORMAT above -> a short ending: back to the opening moment, now changed, one
+memorable last line, then ONE soft line inviting them to subscribe.
 
 {_common()}Each beat looks like:
 {BEAT_SCHEMA}
@@ -235,33 +242,33 @@ Do NOT reuse these existing titles or their main idea: {json.dumps(recent, ensur
 
 Return ONLY JSON:
 {{
-  "title": "strong curiosity title, 35-65 chars, true to the video. Patterns that work: 'What Did Ancient Humans Actually Do All Day?', 'What Did Ancient Humans Do When It Rained All Week?', 'How Did Ancient Humans Survive Winter?', 'When Did Humans Start X?', 'The Real Reason Humans X', 'Why Ancient Humans Were X', 'How Long Would You Survive in X?', 'Why You Still X (Your Stone Age Brain)'",
+  "title": "a title that makes the viewer feel 'that's me', 35-65 chars, true to the video. Patterns that work: 'Why You Wake Up Tired Every Morning', 'What Really Happens When You Stop Chasing People', 'How to Actually Stop Procrastinating (Explained by a Stick Figure)', '7 Habits That Quietly Ruin Your Day', 'Why You Can't Stop Checking Your Phone'",
   "youtube_title": "same or slightly stronger, max 70 chars",
-  "thumbnail_text": "2-4 punchy words for the thumbnail, one word in *stars* (e.g. 'ALL *DAY*?', 'SURVIVE *WINTER*')",
+  "thumbnail_text": "2-4 punchy words for the thumbnail, one word in *stars* (e.g. 'ALWAYS *TIRED*?', 'STOP *SCROLLING*')",
   "thumbnail_pose": "pose for Leo on the thumbnail",
   "thumbnail_icon": "one icon name",
-  "description": "a strong description, NO hashtags. Line 1: the curiosity question of the video (this line shows in search). Line 2: the promise - what they will discover. Blank line. Then 4-5 short lines starting with '•' listing what the video covers (real names: eras, species, inventions). One line on how it connects to life today. Blank line. One warm closing line. Use 2-3 search phrases naturally (e.g. 'how did ancient humans live').",
-  "hashtags": ["10-12 relevant hashtags, most specific first, e.g. #ancienthumans #history #stoneage #evolution"],
-  "tags": ["10-15 search phrases people type, e.g. 'what did ancient humans do all day'"],
+  "description": "NO hashtags. Line 1: the relatable problem as a question (shows in search). Line 2: the promise - what they will learn. Blank line. Then 4-5 short lines starting with '•' listing the reasons / steps covered. Blank line. One warm closing line. Use 2-3 search phrases naturally (e.g. 'how to stop procrastinating').",
+  "hashtags": ["10-12 relevant hashtags, most specific first, e.g. #procrastination #psychology #selfimprovement"],
+  "tags": ["10-15 search phrases people type, e.g. 'how to stop procrastinating'"],
   "beats": [ ...beats... ]
 }}"""
     ep = validate(ask_llm(prompt, cfg))
     for _ in range(2):              # top up a script that came back too short
-        if words(ep) >= min_words * 0.8 and len(ep["beats"]) >= 40:
+        if words(ep) >= min_words * 0.8 and len(ep["beats"]) >= 35:
             break
         print(f"   script short ({words(ep)} words, {len(ep['beats'])} beats) - adding more")
-        ep = extend(ep, cfg, max(300, min_words - words(ep)))
+        ep = extend(ep, cfg, max(250, min_words - words(ep)))
     return ep
 
 
 def extend(ep, cfg, need_words):
     """Ask for more beats to put before the ending (keeps the video long enough)."""
     body = [b["say"] for b in ep["beats"]]
-    prompt = f"""This is a narrated history explainer script (one line per beat):
+    prompt = f"""This is a narrated stick-figure psychology / self-improvement script (one line per beat):
 {json.dumps(body, ensure_ascii=False)}
 
-Write {max(10, need_words // 22)} NEW beats (about {need_words + 80} words) that add 2 more surprising,
-real facts about the same subject, each followed by how it still shows up in modern life today.
+Write {max(8, need_words // 22)} NEW beats (about {need_words + 60} words) that add ONE more useful part:
+another real reason or another practical step, shown through Leo, that is NOT already in the script.
 They will be inserted just before the final ending, so they must flow naturally. Same calm style.
 
 {_common()}Each beat looks like:
@@ -276,33 +283,35 @@ Return ONLY JSON: {{"beats": [ ... ]}}"""
 
 def write_short(topic, history, cfg):
     recent = [h["title"] for h in history[-60:]]
-    prompt = f"""Write a YouTube Short / Facebook Reel script for a calm stick-figure channel about how
-humans really lived (ancient life, survival, evolution, origins of everyday things) - with a modern touch.
-Vertical video, 40-55 seconds: 110-140 spoken words, 7-10 beats.
+    prompt = f"""Write a YouTube Short / Facebook Reel script for a stick-figure channel about everyday
+psychology and self-improvement. Vertical video, 25-40 seconds: 70-105 spoken words, 6-9 beats.
 
 TOPIC: {topic}
 
-- Beat 1 is a scroll-stopping hook (max 10 words), e.g. "40,000 years ago, this would have killed you."
-  or "Your goosebumps are a leftover from your hairy ancestors."
-- Then a tiny STORY: Leo as an ancient human in one moment, ONE real surprising fact explained simply,
-  then the MODERN TOUCH: how it still shows up in the viewer's life today (modern Leo).
+- Beat 1 is the hook, spoken in the first 2 seconds (max 9 words), and it must hit a feeling the
+  viewer knows: "You're not lazy. You're tired in a way sleep can't fix." / "Stop checking your phone
+  the second you wake up." / "Your brain thinks this text is a lion."
+  Beat 1 "text" = the same idea in max 5 words with one *key* word (it is shown big on the first frame).
+- Then ONE clear idea: the hidden reason (simple psychology / how the brain works) and ONE tiny thing to
+  do about it, shown through Leo. Specific, not vague.
 - The last line should loop back to the first line naturally (so the Short replays smoothly).
-- IF THE TOPIC STARTS WITH "QUIZ:" make it an interactive quiz instead: beat 1 asks the question,
-  then 3 options shown with the 'list' layout (items "A ...", "B ...", "C ..."), then ONE beat that says
-  "Pick one... and comment your letter.", then one short beat per answer saying what it means
-  (fun, flattering, a little surprising, with one real fact), and a last beat "Comment your letter."
-  Title like "Which Era Would You Survive? #shorts" or "Which One Are You? #shorts".
-- Calm, curious, warm. No greetings, no 'follow for more' in the narration.
+- IF THE TOPIC STARTS WITH "QUIZ:" make it an interactive personality quiz instead: beat 1 asks the
+  question, then 3 options with the 'list' layout (items "A ...", "B ...", "C ..."), then ONE beat that says
+  "Pick one... and comment your letter.", then one short beat per answer saying what it means about them
+  (kind, flattering, a little surprising), and a last beat "Comment your letter."
+  Title like "Pick a Door - It Says a Lot About You #shorts".
+- Warm, direct, fast. No greetings, no 'follow for more' in the narration.
 
-{STYLE_RULES.split('- Structure')[0]}
+{STYLE_RULES.split('- Use ')[0]}
 {_common()}Each beat looks like:
 {BEAT_SCHEMA}
 
 Avoid these titles: {json.dumps(recent, ensure_ascii=False)}
 
 Return ONLY JSON:
-{{"title": "curiosity title, max 55 chars", "youtube_title": "title + #shorts",
-  "description": "2 lines, no hashtags: the curiosity question, then the one-line surprising answer and how it shows up today", "hashtags": ["8-10 relevant hashtags, most specific first, e.g. #ancienthumans #history #didyouknow"],
+{{"title": "relatable title, max 50 chars (e.g. 'Why You Wake Up Tired Every Morning', 'Your Phone Can Wait')",
+  "youtube_title": "title + #shorts", "hook_text": "max 5 words with one *key* word, shown on the first frame",
+  "description": "2 lines, no hashtags: the relatable question, then the one-line answer", "hashtags": ["8-10 relevant hashtags, most specific first, e.g. #psychology #selfimprovement #mindset"],
   "tags": ["8 search phrases"], "beats": [ ... ]}}"""
     return validate(ask_llm(prompt, cfg), short=True)
 
@@ -324,7 +333,7 @@ def write_unique(kind, topic, history, cfg):
     err = None
     for attempt in range(4):
         try:
-            ep = write_long(topic, history, cfg, cfg.get("min_words", 1750)) if kind == "long" \
+            ep = write_long(topic, history, cfg, cfg.get("min_words", 1150)) if kind == "long" \
                 else write_short(topic, history, cfg)
         except Exception as e:        # broken or too-short script: try again instead of losing the video
             err = e

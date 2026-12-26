@@ -67,8 +67,8 @@ def seconds_of(ep, cfg, workdir):
     return plan(ep["beats"], voices, False, "x")[1]
 
 
-BASE_TAGS = ["#history", "#ancienthumans", "#stoneage", "#evolution", "#didyouknow",
-             "#humanhistory", "#humanlessons"]
+BASE_TAGS = ["#psychology", "#selfimprovement", "#mindset", "#lifelessons", "#motivation",
+             "#selfhelp", "#humanlessons"]
 
 
 def _hashtag(t):
@@ -91,7 +91,7 @@ def hashtags_for(ep, short):
 def meta_for(ep, short):
     tags = [t.strip("# ") for t in ep.get("tags", []) if t][:15]
     desc = re.sub(r"(?:\s*#\w+)+\s*$", "", ep.get("description", "").strip()).strip()   # move loose hashtags to the end line
-    footer = ("\U0001F449 New stories about how humans really lived - and why it still matters today. "
+    footer = ("\U0001F449 One small fix for your life, explained by a stick figure. "
               "Subscribe so you don't miss the next one.")
     desc = desc + "\n\n" + footer + "\n\n" + " ".join(hashtags_for(ep, short))
     return {"youtube_title": ep.get("youtube_title", ep["title"]), "fb_title": ep["title"],

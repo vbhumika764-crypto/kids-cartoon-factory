@@ -1,24 +1,24 @@
 # ---------------------------------------------------------------- what to make each day
-long_videos_per_day: 4          # 12-15 minute narrated videos
-shorts_per_day: 4               # 40-55 second vertical Shorts / Reels
-min_words: 1750                 # long-video script length (about 13-15 minutes)
-min_video_seconds: 600          # a long video is never shorter than 10 minutes
-short_max_seconds: 58
+long_videos_per_day: 2          # 8-9 minute narrated videos (fewer, better: YouTube holds back look-alike mass uploads)
+shorts_per_day: 4               # 25-40 second vertical Shorts / Reels (our Shorts get the most views)
+min_words: 1150                 # long-video script length (about 8-9 minutes)
+min_video_seconds: 450          # a long video is never shorter than 7.5 minutes
+short_max_seconds: 45
 
-# posting times (India time), one per item: the 4 long videos first, then the 4 Shorts.
-# The run starts at 13:00; each post waits on Facebook/YouTube until its time. Spread out = more reach.
-# Long videos: 18:15, 19:45, 21:15, 22:45   Shorts: 17:30, 19:00, 20:30, 22:00
-posting_times_ist: ["18:15", "19:45", "21:15", "22:45", "17:30", "19:00", "20:30", "22:00"]
+# posting times (India time), one per item: the 2 long videos first, then the 4 Shorts.
+# The run starts at 13:00; each post waits on Facebook until its time.
+# Long videos: 19:00, 21:30   Shorts: 17:30, 18:30, 20:30, 22:30
+posting_times_ist: ["19:00", "21:30", "17:30", "18:30", "20:30", "22:30"]
 
 # YouTube posting times (India time) = US evening (New York 6:30-10 PM, Los Angeles 3:30-7 PM).
 # These fall early next morning in India, so they are scheduled for the next day.
-# Long videos: 05:30, 06:30, 07:30, 08:30   Shorts: 05:00, 06:00, 07:00, 08:00
-youtube_times_ist: ["05:30", "06:30", "07:30", "08:30", "05:00", "06:00", "07:00", "08:00"]
+# Long videos: 06:00, 08:00   Shorts: 05:00, 06:30, 07:30, 08:30
+youtube_times_ist: ["06:00", "08:00", "05:00", "06:30", "07:30", "08:30"]
 
 # ---------------------------------------------------------------- look & sound
 captions: true
 watermark: ""                   # e.g. "Little Life Lessons" (small grey text in the corner)
-end_text: "*Subscribe* for more of how humans really lived."
+end_text: "*Subscribe* - one small fix for your life, every day."
 music_volume: 0.12
 voice:
   engines: ["edge", "kokoro", "espeak"]      # edge = most human-sounding; kokoro = backup
@@ -39,7 +39,7 @@ youtube:
   privacy: "public"
   category_id: "27"             # Education (22 = People & Blogs)
   made_for_kids: false
-  playlist_name: "How Humans Really Lived"
+  playlist_name: "Explained by a Stick Figure"
 facebook:
   enabled: true
   graph_version: "v23.0"

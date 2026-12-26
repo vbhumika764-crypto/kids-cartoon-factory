@@ -279,7 +279,7 @@ def L_thought(ctx, F, static):
         n_i = len(F.b["icons"])
         F.icons(ctx, icon_spots(n_i, bx, by, 0.95 if not V else 0.8, bw * 0.3), start=0.6)
         if F.b.get("text"):
-            F.text(ctx, W / 2, H * (0.12 if V else 0.1), 72, W * 0.86)
+            F.text(ctx, W / 2, H * (0.17 if V else 0.1), 76 if V else 72, W * 0.86)
         return
     F.char(ctx, 0, W * 0.3, F.GY, 1.45 if V else 1.3, 1,
            pose=(F.b["chars"][0]["pose"] if F.b["chars"] else "think"))
@@ -292,7 +292,7 @@ def L_list(ctx, F, static):
     items = F.b["items"]
     rh = 120 if V else 118
     if static:
-        F.text(ctx, W / 2 if V else W * 0.5, H * (0.14 if V else 0.11), 78 if V else 80, W * 0.86)
+        F.text(ctx, W / 2 if V else W * 0.5, H * (0.17 if V else 0.11), 78 if V else 80, W * 0.86)
         rrect(ctx, bx, by, bw, rh * len(items) + 60, 18)
         stroke_on(ctx, ease_out(prog(F.lt, 0.1, 0.6)), INK, 5)
         for k, it in enumerate(items):
@@ -350,8 +350,10 @@ def chunk_words(text, n=7):
 
 
 def write_ass(path, cues, W, H, vertical):
-    size = 76 if vertical else 62
-    mv = int(H * 0.035) if not vertical else int(H * 0.06)
+    # Shorts/Reels: big one-line captions ABOVE the bottom 21% that YouTube/Facebook cover with
+    # the title, channel name and buttons (they used to sit right under those and could not be read)
+    size = 96 if vertical else 62
+    mv = int(H * 0.035) if not vertical else int(H * 0.21)
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -360,7 +362,7 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Patrick Hand,{size},&H002E2928,&H002E2928,&H00F5F9FB,&H00000000,0,0,0,0,100,100,0,0,1,5,0,2,80,80,{mv},1
+Style: Cap,Patrick Hand,{size},&H002E2928,&H002E2928,&H00F5F9FB,&H00000000,{1 if vertical else 0},0,0,0,100,100,0,0,1,{7 if vertical else 5},0,2,70,70,{mv},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -374,7 +376,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 # ====================================================================== main render
 def plan(beats, voices, vertical, end_text=None):
-    t = LEAD_IN
+    t = 0.05 if vertical else LEAD_IN          # Shorts start talking at once (no silent first second)
     tl = []
     for b, (wav, d) in zip(beats, voices):
         pre = PAD_BEFORE + (0.35 if b["layout"] == "chapter" else 0)
@@ -426,6 +428,10 @@ def render(ep, cfg, workdir, out_mp4, vertical=False, seed=0, engine=None, max_s
     os.makedirs(workdir, exist_ok=True)
     beats = ep["beats"]
     W, H = (1080, 1920) if vertical else (1920, 1080)
+    if vertical and beats and not beats[0].get("text"):
+        # the hook must be readable on the very first frame of a Short (that frame decides the swipe)
+        beats[0]["text"] = ep.get("hook_text") or ep.get("title", "")
+    lift = -H * 0.12 if vertical else 0.0       # Shorts: move the scene up, clear of the captions + app buttons
     vc = cfg["voice"]
     print(f"   voice: {len(beats)} lines")
     voices = synthesize([b["say"] for b in beats], vc, os.path.join(workdir, "..", "voice_cache"), engine)
@@ -442,7 +448,7 @@ def render(ep, cfg, workdir, out_mp4, vertical=False, seed=0, engine=None, max_s
     for seg in tl:
         if not seg["wav"]:
             continue
-        chunks = chunk_words(seg["beat"]["say"], 6 if vertical else 8)
+        chunks = chunk_words(seg["beat"]["say"], 4 if vertical else 8)
         tot = sum(len(c) for c in chunks) or 1
         t = seg["vstart"]
         for c in chunks:
@@ -484,6 +490,8 @@ def render(ep, cfg, workdir, out_mp4, vertical=False, seed=0, engine=None, max_s
             cache = None
             cache_for = si
         lt = t - seg["start"]
+        if si == 0:
+            lt += SETTLE.get(b["layout"], 2.4)  # first frame already shows the full scene (no blank page)
         F = Frame(W, H, vertical, b, lt, seg["end"] - seg["start"], known, si)
         fn = LAYOUT_FN.get(b["layout"], L_one)
         settled = lt >= SETTLE.get(b["layout"], 2.4)
@@ -493,7 +501,10 @@ def render(ep, cfg, workdir, out_mp4, vertical=False, seed=0, engine=None, max_s
         else:
             ctx.set_source_surface(base)
             ctx.paint()
+            ctx.save()
+            ctx.translate(0, lift)
             fn(ctx, F, True)
+            ctx.restore()
             if wm:
                 hand_text(ctx, wm, W - 150, H - 40 if not vertical else 120, 30, 1.0, color=GREY, bold=False)
             if settled:
@@ -501,7 +512,10 @@ def render(ep, cfg, workdir, out_mp4, vertical=False, seed=0, engine=None, max_s
                 cc = cairo.Context(cache)
                 cc.set_source_surface(surf)
                 cc.paint()
+        ctx.save()
+        ctx.translate(0, lift)
         fn(ctx, F, False)
+        ctx.restore()
         surf.flush()
         proc.stdin.write(bytes(surf.get_data()))
         if fi % (FPS * 60) == 0:
